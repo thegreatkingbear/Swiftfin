@@ -91,6 +91,9 @@ final class AVMediaPlayer: NSObject, MediaPlayer, MediaPlayerMetadataProviding {
         player.allowsExternalPlayback = true
 
         #if os(iOS)
+        // Route video to a connected external screen (HDMI / USB-C display) instead of
+        // mirroring, so playback can continue there while the device is locked.
+        player.usesExternalPlaybackWhileExternalScreenIsActive = true
         automaticPiPObservation = observeAutomaticPictureInPicture()
         #endif
     }

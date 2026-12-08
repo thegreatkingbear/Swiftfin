@@ -1278,6 +1278,8 @@ internal enum L10n {
   internal static let path = L10n.tr("Localizable", "path", fallback: "Path")
   /// Pause
   internal static let pause = L10n.tr("Localizable", "pause", fallback: "Pause")
+  /// Pause in Background
+  internal static let pauseInBackground = L10n.tr("Localizable", "pauseInBackground", fallback: "Pause in Background")
   /// Penciller
   internal static let penciller = L10n.tr("Localizable", "penciller", fallback: "Penciller")
   /// People

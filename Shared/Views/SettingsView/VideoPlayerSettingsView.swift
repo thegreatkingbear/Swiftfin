@@ -63,6 +63,9 @@ struct VideoPlayerSettingsView: View {
     #if os(iOS)
     @Default(.VideoPlayer.Transition.automaticPictureInPicture)
     private var automaticPictureInPicture
+
+    @Default(.VideoPlayer.Transition.pauseOnBackground)
+    private var pauseOnBackground
     #endif
 
     // MARK: - Timestamp Defaults
@@ -142,6 +145,8 @@ struct VideoPlayerSettingsView: View {
 
             #if os(iOS)
             Toggle(L10n.automaticPictureInPicture, isOn: $automaticPictureInPicture)
+
+            Toggle(L10n.pauseInBackground, isOn: $pauseOnBackground)
             #endif
         }
     }
