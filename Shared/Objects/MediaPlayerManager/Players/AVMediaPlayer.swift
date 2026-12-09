@@ -92,9 +92,10 @@ final class AVMediaPlayer: NSObject, MediaPlayer, MediaPlayerMetadataProviding {
         player.allowsExternalPlayback = true
 
         #if os(iOS)
-        // Lets AVKit present video on a connected external display (HDMI / USB-C display,
-        // AR glasses) instead of mirroring when `externalDisplaySupport` is on.
-        player.usesExternalPlaybackWhileExternalScreenIsActive = true
+        // With the video hosted in an `AVPlayerViewController` (see `AVVideoPlayerView`), lets the
+        // system show it on a connected external display (HDMI / USB-C display, AR glasses)
+        // instead of mirroring the device screen.
+        player.usesExternalPlaybackWhileExternalScreenIsActive = Defaults[.VideoPlayer.externalDisplaySupport]
         automaticPiPObservation = observeAutomaticPictureInPicture()
         #endif
     }
