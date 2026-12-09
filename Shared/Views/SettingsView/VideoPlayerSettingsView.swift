@@ -137,10 +137,29 @@ struct VideoPlayerSettingsView: View {
 
     // MARK: - Playback Settings
 
+    #if os(iOS)
+    private var isExternalDisplaySupportActive: Bool {
+        mediaPlayerType == .avPlayer && externalDisplaySupport
+    }
+
+    /// Picture in Picture and pausing in the background would stop video on the external display.
+    private func disableConflictingExternalDisplaySettings() {
+        guard isExternalDisplaySupportActive else { return }
+
+        automaticPictureInPicture = false
+        pauseOnBackground = false
+    }
+    #endif
+
     @ContentBuilder
     private var playbackSettings: some View {
         Section {
             PlatformPicker(L10n.player, selection: $mediaPlayerType)
+                #if os(iOS)
+                    .onChange(of: mediaPlayerType) {
+                        disableConflictingExternalDisplaySettings()
+                    }
+                #endif
 
             ChevronButton(L10n.playbackQuality) {
                 router.route(to: .playbackQualitySettings)
@@ -148,11 +167,16 @@ struct VideoPlayerSettingsView: View {
 
             #if os(iOS)
             Toggle(L10n.automaticPictureInPicture, isOn: $automaticPictureInPicture)
+                .disabled(isExternalDisplaySupportActive)
 
             Toggle(L10n.pauseInBackground, isOn: $pauseOnBackground)
+                .disabled(isExternalDisplaySupportActive)
 
             if mediaPlayerType == .avPlayer {
                 Toggle(L10n.externalDisplaySupport, isOn: $externalDisplaySupport)
+                    .onChange(of: externalDisplaySupport) {
+                        disableConflictingExternalDisplaySettings()
+                    }
             }
             #endif
         } header: {

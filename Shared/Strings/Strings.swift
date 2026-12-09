@@ -740,8 +740,8 @@ internal enum L10n {
   internal static let external = L10n.tr("Localizable", "external", fallback: "External")
   /// External Display Support
   internal static let externalDisplaySupport = L10n.tr("Localizable", "externalDisplaySupport", fallback: "External Display Support")
-  /// Shows video on its own on a connected display, such as AR glasses. With Pause in Background off, video keeps playing there while the device is locked. Picture in Picture is unavailable.
-  internal static let externalDisplaySupportDescription = L10n.tr("Localizable", "externalDisplaySupportDescription", fallback: "Shows video on its own on a connected display, such as AR glasses. With Pause in Background off, video keeps playing there while the device is locked. Picture in Picture is unavailable.")
+  /// Plays video on displays like AR glasses, even while locked. Turns off Picture in Picture and Pause in Background.
+  internal static let externalDisplaySupportDescription = L10n.tr("Localizable", "externalDisplaySupportDescription", fallback: "Plays video on displays like AR glasses, even while locked. Turns off Picture in Picture and Pause in Background.")
   /// External URL
   internal static let externalURL = L10n.tr("Localizable", "externalURL", fallback: "External URL")
   /// Failed to delete item at index %1$@: %2$@
