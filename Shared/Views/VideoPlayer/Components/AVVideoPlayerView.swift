@@ -7,6 +7,8 @@
 //
 
 import AVFoundation
+import AVKit
+import Defaults
 import SwiftUI
 
 struct AVVideoPlayerView: View {
@@ -28,11 +30,17 @@ struct AVVideoPlayerView: View {
 
         let player: AVMediaPlayer
 
-        func makeUIView(context: Context) -> SurfaceView {
-            SurfaceView(player: player)
+        func makeUIView(context: Context) -> UIView {
+            #if os(iOS)
+            if Defaults[.VideoPlayer.externalDisplaySupport] {
+                return ExternalDisplaySurfaceView(player: player)
+            }
+            #endif
+
+            return SurfaceView(player: player)
         }
 
-        func updateUIView(_ uiView: SurfaceView, context: Context) {}
+        func updateUIView(_ uiView: UIView, context: Context) {}
     }
 
     private final class SurfaceView: UIView {
@@ -63,4 +71,59 @@ struct AVVideoPlayerView: View {
             player.videoSurfaceDidMove(to: window)
         }
     }
+
+    #if os(iOS)
+    /// Hosts the video in an `AVPlayerViewController` without its playback controls.
+    ///
+    /// Together with `AVPlayer.usesExternalPlaybackWhileExternalScreenIsActive`, this lets the
+    /// system show the video on its own on a connected external display (HDMI / USB-C display,
+    /// AR glasses) instead of mirroring the device screen; a bare `AVPlayerLayer` is only mirrored.
+    /// With `pauseOnBackground` off, playback continues there while the device is locked.
+    /// Picture in Picture is unavailable in this mode.
+    private final class ExternalDisplaySurfaceView: UIView {
+
+        private let player: AVMediaPlayer
+        private let controller = AVPlayerViewController()
+
+        init(player: AVMediaPlayer) {
+            self.player = player
+            super.init(frame: .zero)
+
+            controller.showsPlaybackControls = false
+            controller.updatesNowPlayingInfoCenter = false
+            controller.allowsPictureInPicturePlayback = false
+            controller.player = player.player
+            controller.view.backgroundColor = .clear
+            addSubview(controller.view)
+        }
+
+        @available(*, unavailable)
+        required init?(coder: NSCoder) {
+            fatalError("init(coder:) has not been implemented")
+        }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            controller.view.frame = bounds
+        }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+
+            guard let window else {
+                controller.willMove(toParent: nil)
+                controller.removeFromParent()
+                return
+            }
+
+            if controller.parent == nil,
+               let parent = sequence(first: next, next: { $0?.next }).lazy.compactMap({ $0 as? UIViewController }).first {
+                parent.addChild(controller)
+                controller.didMove(toParent: parent)
+            }
+
+            player.videoSurfaceDidMove(to: window)
+        }
+    }
+    #endif
 }

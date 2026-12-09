@@ -294,6 +294,12 @@ extension Defaults.Keys {
             UserKey("videoPlayerType", default: .mpv)
         }
 
+        /// Hosts AVPlayer video in an `AVPlayerViewController` so the system can present it
+        /// on a connected external display (HDMI / USB-C display, AR glasses).
+        static var externalDisplaySupport: Key<Bool> {
+            UserKey("videoPlayerExternalDisplaySupport", default: false)
+        }
+
         enum Gesture {
 
             static var horizontalPanAction: Key<PanGestureAction> {

@@ -9,6 +9,7 @@
 import AVFoundation
 import AVKit
 import Combine
+import Defaults
 import Foundation
 @preconcurrency import JellyfinAPI
 import SwiftUI
@@ -91,8 +92,8 @@ final class AVMediaPlayer: NSObject, MediaPlayer, MediaPlayerMetadataProviding {
         player.allowsExternalPlayback = true
 
         #if os(iOS)
-        // Route video to a connected external screen (HDMI / USB-C display) instead of
-        // mirroring, so playback can continue there while the device is locked.
+        // Lets AVKit present video on a connected external display (HDMI / USB-C display,
+        // AR glasses) instead of mirroring when `externalDisplaySupport` is on.
         player.usesExternalPlaybackWhileExternalScreenIsActive = true
         automaticPiPObservation = observeAutomaticPictureInPicture()
         #endif
@@ -507,6 +508,12 @@ extension AVMediaPlayer: MediaPlayerPictureInPictureProviding {
 
     private func setupPiP() {
         guard player.currentItem != nil, pipController == nil, AVPictureInPictureController.isPictureInPictureSupported() else { return }
+
+        #if os(iOS)
+        // The layer is not on screen when the video is hosted for external displays.
+        guard !Defaults[.VideoPlayer.externalDisplaySupport] else { return }
+
+        #endif
 
         let controller = AVPictureInPictureController(playerLayer: playerLayer)
         pipController = controller

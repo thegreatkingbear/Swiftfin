@@ -66,6 +66,9 @@ struct VideoPlayerSettingsView: View {
 
     @Default(.VideoPlayer.Transition.pauseOnBackground)
     private var pauseOnBackground
+
+    @Default(.VideoPlayer.externalDisplaySupport)
+    private var externalDisplaySupport
     #endif
 
     // MARK: - Timestamp Defaults
@@ -136,7 +139,7 @@ struct VideoPlayerSettingsView: View {
 
     @ContentBuilder
     private var playbackSettings: some View {
-        Section(L10n.playback) {
+        Section {
             PlatformPicker(L10n.player, selection: $mediaPlayerType)
 
             ChevronButton(L10n.playbackQuality) {
@@ -147,6 +150,18 @@ struct VideoPlayerSettingsView: View {
             Toggle(L10n.automaticPictureInPicture, isOn: $automaticPictureInPicture)
 
             Toggle(L10n.pauseInBackground, isOn: $pauseOnBackground)
+
+            if mediaPlayerType == .avPlayer {
+                Toggle(L10n.externalDisplaySupport, isOn: $externalDisplaySupport)
+            }
+            #endif
+        } header: {
+            Text(L10n.playback)
+        } footer: {
+            #if os(iOS)
+            if mediaPlayerType == .avPlayer {
+                Text(L10n.externalDisplaySupportDescription)
+            }
             #endif
         }
     }
